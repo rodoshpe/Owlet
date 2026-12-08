@@ -8,7 +8,7 @@ program Notepad;
 {$APPTYPE GUI}
 
 uses
-  Windows, Owlet3,CommDlg;
+  Windows, Owlet,CommDlg;
   { If GetOpenFileName / ChooseFont are not found, add CommDlg to uses. }
 
 const
