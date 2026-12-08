@@ -11,9 +11,6 @@ program Step11;
   - TStringList (OwletClasses) reads and writes a text file a line at a
     time: LoadFromFile, SaveToFile, and GetText / SetText for all lines
     as one text. GetText gives new memory: FreeMem it when done.
-  - A whole file is longer than the 255 characters of the Text property,
-    so the memo's text goes through PChar buffers here (GetText,
-    SetText); Text is for short things.
   - The memo knows whether it was changed: IsModified, ClearModify.
   - AskYesNoCancel asks before changes are lost, both for New / Open
     and when the window closes (CanClose).
@@ -156,14 +153,14 @@ end;
 procedure TMainWindow.LoadFile(Name: PWideChar);
 var
   Lines: TStringList;
-  All: PChar;
+  Text: PChar;
 begin
   Lines := TStringList.Create;
   if Lines.LoadFromFile(Name) then
   begin
-    All := Lines.GetText;             { all lines, joined with CR LF }
-    Memo.SetText(All);
-    FreeMem(All);
+    Text := Lines.GetText;             { all lines, joined with CR LF }
+    Memo.SetText(Text);
+    FreeMem(Text);
     Memo.ClearModify;
     CopyName(FileName, Name);
   end
@@ -175,17 +172,17 @@ end;
 function TMainWindow.SaveTo(Name: PWideChar): Boolean;
 var
   Lines: TStringList;
-  All: PChar;
+  Text: PChar;
   N: Integer;
 begin
   N := Memo.GetTextLen;
-  GetMem(All, N + 1);
-  Memo.GetText(All, N + 1);
+  GetMem(Text, N + 1);
+  Memo.GetText(Text, N + 1);
   Lines := TStringList.Create;
-  Lines.SetText(All);                 { split into lines }
+  Lines.SetText(Text);                 { split into lines }
   Result := Lines.SaveToFile(Name);
   Lines.Free;
-  FreeMem(All);
+  FreeMem(Text);
   if Result then
     Memo.ClearModify
   else

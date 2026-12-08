@@ -4,8 +4,7 @@ program Step06;
   A pizza order. Every choice updates the summary at the bottom at once.
 
   - TComboBox (ckDropDownList): pick one item from a drop-down list;
-    ItemIndex is the chosen one, Items[I] its text, and OnChange fires
-    when it changes.
+    ItemIndex is the chosen one, OnChange fires when it changes.
   - TRadioButton: one of a group. FirstInGroup = True starts a group;
     the buttons after it belong to it until the next FirstInGroup.
     Windows unchecks the others by itself. OnClick fires on a choice.
@@ -83,12 +82,14 @@ end;
 
 procedure TMainWindow.UpdateOrder(Sender: TObject);
 var
+  Name: array[0..63] of Char;
   Price: Double;
-  S: string;
+  S, P: ShortString;
 begin
-  S := '';
+  Name[0] := #0;
   if PizzaCombo.ItemIndex >= 0 then
-    S := PizzaCombo.Items[PizzaCombo.ItemIndex];
+    PizzaCombo.GetItem(PizzaCombo.ItemIndex, Name, SizeOf(Name));
+  S := PChar(Name);
 
   if SmallRadio.Checked then
   begin
@@ -111,9 +112,9 @@ begin
     S := S + ', olives';
   end;
 
-  { #13#10 starts a new line }
-  Summary.Text := 'Your order: ' + S + #13#10#13#10 +
-    'Total: ' + FloatToStr(Price, 2) + ' euros';
+  Str(Price:0:2, P);
+  S := 'Your order: ' + S + #13#10#13#10 + 'Total: ' + P + ' euros' + #0;
+  Summary.SetText(@S[1]);              { #13#10 starts a new line }
 end;
 
 procedure TMyApp.InitMainWindow;

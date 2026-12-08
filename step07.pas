@@ -81,8 +81,8 @@ end;
 procedure TMainWindow.Command(Sender: TObject; Cmd: Integer);
 begin
   case Cmd of
-    cm_Red:   Info.Text := 'You chose red.';
-    cm_Green: Info.Text := 'You chose green.';
+    cm_Red:   Info.SetText('You chose red.');
+    cm_Green: Info.SetText('You chose green.');
     cm_About: ShowMessage(Self, 'Owlet tutorial, step 7.');
     cm_Exit:  PostMessage(HWindow, WM_CLOSE, 0, 0);   { as the X button }
   end;

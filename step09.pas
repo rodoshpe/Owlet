@@ -9,7 +9,7 @@ program Step09;
     resize. Paint must draw EVERYTHING, every time; so the program keeps
     what it shows (here, the dots) in fields.
   - To change the picture, change the fields and ask for a repaint with
-    Invalidate. Don't draw from the click itself.
+    InvalidateRect. Don't draw from the click itself.
   - Drawing uses Windows GDI: brushes fill, pens draw lines; create,
     select into the DC, draw, select the old one back, delete it.
   - The mouse: Owlet has events for controls (OnClick...), but a
@@ -105,14 +105,14 @@ begin
     Dots[DotCount].Y := SmallInt(HiWord(Msg.LParam));
     Dots[DotCount].Color := Palette[DotCount mod Length(Palette)];
     Inc(DotCount);
-    Invalidate;                            { "please repaint": Paint runs soon }
+    InvalidateRect(HWindow, nil, True);    { "please repaint": Paint runs soon }
   end;
 end;
 
 procedure TMainWindow.WMRButtonDown(var Msg: TMessage);
 begin
   DotCount := 0;
-  Invalidate;
+  InvalidateRect(HWindow, nil, True);
 end;
 
 procedure TMyApp.InitMainWindow;

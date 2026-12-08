@@ -224,10 +224,15 @@ begin
 end;
 
 procedure TMainWindow.UpdateStatus;
+var
+  S: ShortString;
 begin
-  Status.SetPartText(0, '  ' + IntToStr(SendMessage(Memo.HWindow,
-    EM_GETLINECOUNT, 0, 0)) + ' lines');
-  Status.SetPartText(1, IntToStr(Memo.GetTextLen) + ' characters');
+  Str(SendMessage(Memo.HWindow, EM_GETLINECOUNT, 0, 0), S);
+  S := '  ' + S + ' lines' + #0;
+  Status.SetPartText(0, @S[1]);
+  Str(Memo.GetTextLen, S);
+  S := S + ' characters' + #0;
+  Status.SetPartText(1, @S[1]);
 end;
 
 function TMainWindow.AskToSave: Boolean;
@@ -254,15 +259,15 @@ end;
 function TMainWindow.LoadFile(Name: PWideChar): Boolean;
 var
   Lines: TStringList;
-  All: PChar;
+  Text: PChar;
 begin
   Lines := TStringList.Create;
   Result := Lines.LoadFromFile(Name);
   if Result then
   begin
-    All := Lines.GetText;
-    Memo.SetText(All);
-    FreeMem(All);
+    Text := Lines.GetText;
+    Memo.SetText(Text);
+    FreeMem(Text);
     Memo.ClearModify;
     CopyName(FileName, Name);
   end;
@@ -272,17 +277,17 @@ end;
 function TMainWindow.SaveTo(Name: PWideChar): Boolean;
 var
   Lines: TStringList;
-  All: PChar;
+  Text: PChar;
   N: Integer;
 begin
   N := Memo.GetTextLen;
-  GetMem(All, N + 1);
-  Memo.GetText(All, N + 1);
+  GetMem(Text, N + 1);
+  Memo.GetText(Text, N + 1);
   Lines := TStringList.Create;
-  Lines.SetText(All);
+  Lines.SetText(Text);
   Result := Lines.SaveToFile(Name);
   Lines.Free;
-  FreeMem(All);
+  FreeMem(Text);
   if Result then
     Memo.ClearModify
   else

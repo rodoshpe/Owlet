@@ -11,9 +11,7 @@ program Step08;
   - MinWidth and MinHeight stop the window from getting so small that
     controls overlap. They are inside sizes, like SetClientSize.
   - WS_CLIPCHILDREN in the style avoids flicker while resizing.
-  - TMemo is a multi-line text box with scroll bars. Its text can be
-    longer than the 255 characters of the Text property, so UPPER works
-    on it with GetText / SetText and a buffer of the right size.
+  - TMemo is a multi-line text box with scroll bars.
 
   Try this:
   - Anchor the label to [akLeft, akRight, akBottom] and give it
@@ -76,8 +74,12 @@ end;
 
 { count the characters as the text changes }
 procedure TMainWindow.MemoChange(Sender: TObject);
+var
+  S: ShortString;
 begin
-  InfoLabel.Text := IntToStr(Memo.GetTextLen) + ' characters';
+  Str(Memo.GetTextLen, S);
+  S := S + ' characters' + #0;
+  InfoLabel.SetText(@S[1]);
 end;
 
 procedure TMainWindow.ClearClick(Sender: TObject);

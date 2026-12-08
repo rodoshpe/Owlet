@@ -50,7 +50,7 @@ type
 { a number with two digits: 7 -> '07' }
 function Two(N: Integer): ShortString;
 begin
-  Result := IntToStr(N);
+  Str(N, Result);
   if Length(Result) < 2 then
     Result := '0' + Result;
 end;
@@ -105,10 +105,12 @@ end;
 procedure TMainWindow.ShowTime;
 var
   Ms: DWORD;
+  S, T: ShortString;
 begin
   Ms := CurrentTime;
-  Display.Text := Two(Ms div 60000) + ':' + Two((Ms div 1000) mod 60) + '.' +
-    IntToStr((Ms div 100) mod 10);     { minutes:seconds.tenths }
+  Str((Ms div 100) mod 10, T);         { tenths }
+  S := Two(Ms div 60000) + ':' + Two((Ms div 1000) mod 60) + '.' + T + #0;
+  Display.SetText(@S[1]);
 end;
 
 procedure TMainWindow.Tick(Sender: TTimer);
@@ -123,14 +125,14 @@ begin
     Elapsed := CurrentTime;
     Running := False;
     Timer.Enabled := False;
-    StartBtn.Text := '&Start';
+    StartBtn.SetText('&Start');
   end
   else
   begin
     StartTick := GetTickCount;
     Running := True;
     Timer.Enabled := True;
-    StartBtn.Text := '&Stop';
+    StartBtn.SetText('&Stop');
   end;
   ShowTime;
 end;

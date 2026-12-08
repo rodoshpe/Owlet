@@ -10,10 +10,9 @@ program Step03;
   is the control that fired it. Two buttons can share one method and
   tell themselves apart by Sender, as Reset and Count do below.
 
-  The result goes into the label's Text property, like in Delphi:
-      CountLabel.Text := 'Clicked ' + IntToStr(Count) + ' times';
-  Every window and control has Text: its caption, label or contents
-  (up to 255 characters). IntToStr (unit Owlet) turns a number into text.
+  The result goes into a label with SetText. SetText takes a PChar (a
+  pointer to text ending in #0); a ShortString becomes one by adding #0
+  and passing the address of its first character: @S[1].
 
   The same thing in the classic Win32 style, with a message method
   instead of an event, looks like this (see dialogsmsg.pas):
@@ -33,7 +32,7 @@ uses
 type
   TMainWindow = class(TWindow)
     CountLabel: TStatic;
-    CountBtn, ResetBtn,MinusBtn: TButton;
+    CountBtn, ResetBtn: TButton;
     Count: Integer;
     constructor Create;
     procedure SetupWindow; override;
@@ -49,18 +48,16 @@ constructor TMainWindow.Create;
 begin
   inherited Create(nil, 'Owlet step 3: events');
   Attr.Style := WS_OVERLAPPED or WS_CAPTION or WS_SYSMENU or WS_MINIMIZEBOX;
-  SetClientSize(340, 110);
+  SetClientSize(300, 110);
 
   CountLabel := TStatic.Create(Self, -1, '', 12, 16, 276, 20);
   CountLabel.Attr.Style := CountLabel.Attr.Style or SS_CENTER;   { centered text }
 
-  CountBtn := TButton.Create(Self, 0, '&Count', 20, 56, 86, 30, True);
-  ResetBtn := TButton.Create(Self, 0, '&Reset', 120, 56, 86, 30, False);
-  MinusBtn := TButton.Create(Self, 0, '&Minus', 220, 56, 86, 30, False);
+  CountBtn := TButton.Create(Self, 0, '&Count', 60, 56, 86, 30, True);
+  ResetBtn := TButton.Create(Self, 0, '&Reset', 154, 56, 86, 30, False);
   { both buttons run the same method }
   CountBtn.OnClick := @CountClick;
   ResetBtn.OnClick := @CountClick;
-  MinusBtn.OnClick:=@CountClick;
 end;
 
 procedure TMainWindow.SetupWindow;
@@ -68,27 +65,23 @@ begin
   inherited SetupWindow;
   EnableKBHandler;
   ShowCount;                     { the label exists now: fill it }
-  EnableWindow(ResetBtn.HWindow, False)
 end;
 
 procedure TMainWindow.ShowCount;
+var
+  S: ShortString;
 begin
-  CountLabel.Text := 'Clicked ' + IntToStr(Count) + ' times';
+  Str(Count, S);                 { number -> text }
+  S := 'Clicked ' + S + ' times' + #0;
+  CountLabel.SetText(@S[1]);
 end;
 
 procedure TMainWindow.CountClick(Sender: TObject);
 begin
-
   if Sender = ResetBtn then
     Count := 0
-  else if Sender=CountBtn then
-    Inc(Count)
   else
-    Dec(Count);
-  if Count=0 then
-   EnableWindow(ResetBtn.HWindow, False)
-  else
- EnableWindow(ResetBtn.HWindow, True);
+    Inc(Count);
   ShowCount;
 end;
 
