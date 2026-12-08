@@ -1,0 +1,11 @@
+# Free Pascal build output
+*.ppu
+*.o
+*.a
+*.or
+*.rsj
+*.compiled
+*.exe
+*.dll
+bin/
+backup/
