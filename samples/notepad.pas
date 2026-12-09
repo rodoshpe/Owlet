@@ -163,7 +163,7 @@ begin
   inherited SetupWindow;        { creates the editor window }
   SetupEditor;
   ResizeEditor;
-  //DragAcceptFiles(HWindow, True);
+  DragAcceptFiles(HWindow, True);
   UpdateCaption;
   if ParamCount > 0 then
   begin
